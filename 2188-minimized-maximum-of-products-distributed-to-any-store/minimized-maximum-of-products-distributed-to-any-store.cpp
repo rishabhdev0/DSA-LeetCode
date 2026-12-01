@@ -1,18 +1,16 @@
 class Solution {
-private:
-    bool canDistribued(vector<int>& quantities , int n , int mid){
-        int stores_needed = 0;
-        for(int quantity : quantities){
-            stores_needed +=  (quantity + mid - 1) / mid;  
-        }
-        return stores_needed <= n;
-    }
-
 public:
+    bool canDistribued(vector<int>& quantities , int n , int mid){
+        int store = 0;
+        for(int quant : quantities){
+            store += (quant + mid - 1) / mid;
+        }
+        return store <= n;
+    }
     int minimizedMaximum(int n, vector<int>& quantities) {
         int left = 1;
         int right = *max_element(quantities.begin(), quantities.end());
-        int result = right;
+        int result = -1;
 
         while (left <= right) {
             int mid = left + (right - left) / 2;
