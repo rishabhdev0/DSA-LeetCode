@@ -1,10 +1,10 @@
 class Solution {
 public:
-    bool canComplete(vector<int>& time, int totalTrips, long long mid) {
+    bool canTravel(vector<int>& time, long long mid, int totalTrips) {
         long long count = 0;
 
-        for (int tim : time) {
-            count += mid / tim;
+        for (int ti : time) {
+            count += mid / ti;
 
             if (count >= totalTrips) return true;
         }
@@ -13,18 +13,19 @@ public:
     }
 
     long long minimumTime(vector<int>& time, int totalTrips) {
+        long long low = 1;
+        long long high = 1e14;
         long long result = -1;
-        long long left = 1;
-        long long right = 1LL * (*min_element(time.begin(), time.end())) * totalTrips;
 
-        while (left <= right) {
-            long long mid = left + (right - left) / 2;
+        while (low <= high) {
+            long long mid = low + (high - low) / 2;
 
-            if (canComplete(time, totalTrips, mid)) {
+            if (canTravel(time, mid, totalTrips)) {
                 result = mid;
-                right = mid - 1;
-            } else {
-                left = mid + 1;
+                high = mid - 1;
+            }
+            else {
+                low = mid + 1;
             }
         }
 
