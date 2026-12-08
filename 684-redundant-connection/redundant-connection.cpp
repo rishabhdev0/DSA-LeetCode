@@ -1,23 +1,32 @@
 class Solution {
 public:
-    bool dfs(unordered_map<int , vector<int>>& adj , int src , int dest , vector<bool>& visited){
-        visited[src] = true;
-        if(src == dest) return true;
-        for(auto& neighbor : adj[src]){
+   int n;
+
+   bool bfs(unordered_map<int , vector<int>>& adj , int src , int dest){
+       vector<bool>visited(n+1 , false);
+       queue<int>que;
+       visited[src]= true;
+       que.push(src);
+       while(!que.empty()){
+        int node = que.front();
+        que.pop();
+        if(node == dest) return true;
+        for(auto& neighbor : adj[node]){
             if(!visited[neighbor]){
-            if(dfs(adj , neighbor , dest , visited)) return true;
+                visited[neighbor] = true;
+                que.push(neighbor);
             }
-        }
-        return false;
-    }
+          }
+       }
+       return false;
+   }
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
-        int n = edges.size();
+       n = edges.size();
        unordered_map<int , vector<int>>adj;
        for(int i = 0 ; i < n ; i++){
           int u = edges[i][0];
           int v = edges[i][1];
-          vector<bool>visited(n , false);
-          if(adj.find(u) != adj.end() && adj.find(v) != adj.end() && dfs(adj , u , v , visited)){
+          if(bfs(adj ,  u ,  v)){
             return edges[i];
           }
           adj[u].push_back(v);
