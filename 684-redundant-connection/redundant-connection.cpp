@@ -1,32 +1,28 @@
 class Solution {
 public:
-    bool dfs(int start , int end , vector<bool> &visited , vector<vector<int>> &adj){
-        if(start == end){
-            return true;
-        }
-        visited[start] = true;
-        for(int neighbor : adj[start]){
+    bool dfs(unordered_map<int , vector<int>>& adj , int src , int dest , vector<bool>& visited){
+        visited[src] = true;
+        if(src == dest) return true;
+        for(auto& neighbor : adj[src]){
             if(!visited[neighbor]){
-                if(dfs(neighbor , end , visited , adj)){
-                    return true;
-                }
+            if(dfs(adj , neighbor , dest , visited)) return true;
             }
         }
         return false;
     }
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
         int n = edges.size();
-        vector<vector<int>>adj(n+1);
-        for(auto &edge : edges){
-            int u = edge[0];
-            int v = edge[1];
-            vector<bool>visited(n + 1 , false);
-            if(dfs(u , v , visited , adj)){
-                return {u , v};
-            }
-            adj[u].push_back(v);
-            adj[v].push_back(u);
-        }
-        return {};
+       unordered_map<int , vector<int>>adj;
+       for(int i = 0 ; i < n ; i++){
+          int u = edges[i][0];
+          int v = edges[i][1];
+          vector<bool>visited(n , false);
+          if(adj.find(u) != adj.end() && adj.find(v) != adj.end() && dfs(adj , u , v , visited)){
+            return edges[i];
+          }
+          adj[u].push_back(v);
+          adj[v].push_back(u);
+       }
+       return {};
     }
 };
