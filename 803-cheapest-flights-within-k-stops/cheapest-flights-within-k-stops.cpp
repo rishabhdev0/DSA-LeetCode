@@ -9,17 +9,17 @@ public:
             int c = flight[2];
             adj[u].push_back({v , c});
         }
-        vector<int>dist(n , INT_MAX);
-        queue<pair<int , int>>que;
+        vector<int>dist(n , INT_MAX); 
+        queue<pair<int , int>>que; // {node , price};
         que.push({src , 0});
         dist[src] = 0;
 
         while(!que.empty() && k >= 0){
-            int sz = que.size();
-            for(int i = 0 ; i < sz ; i++){
-                auto[node , cost] = que.front();
+            int n = que.size();
+            while(n--){
+                auto[neighbor , cost] = que.front();
                 que.pop();
-                for(auto &[next , price] : adj[node]){
+                for(auto &[next , price] : adj[neighbor]){
                     if(cost + price < dist[next]){
                        dist[next] = cost + price;
                        que.push({next , dist[next]});
