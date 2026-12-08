@@ -1,37 +1,50 @@
 class Solution {
 public:
-   int n;
+    // solving using dsu by rank;
+    vector<int> rank;
+    vector<int>parent;
 
-   bool bfs(unordered_map<int , vector<int>>& adj , int src , int dest){
-       vector<bool>visited(n+1 , false);
-       queue<int>que;
-       visited[src]= true;
-       que.push(src);
-       while(!que.empty()){
-        int node = que.front();
-        que.pop();
-        if(node == dest) return true;
-        for(auto& neighbor : adj[node]){
-            if(!visited[neighbor]){
-                visited[neighbor] = true;
-                que.push(neighbor);
-            }
-          }
-       }
-       return false;
-   }
+    int find(int x){
+        if(x == parent[x]) return x;
+        return parent[x]= find(parent[x]);
+    }
+
+    void unionSet(int x , int y){
+        int x_parent = find(x);
+        int y_parent = find(y);
+        if(x_parent == y_parent) return;
+
+        if(rank[x_parent] > rank[y_parent]){
+            parent[y_parent] = x_parent;
+        }else if(rank[x_parent] < rank[y_parent]){
+            parent[x_parent] = y_parent;
+        }else{
+            parent[y_parent] = x_parent;
+            rank[x_parent]++;
+        }
+    }
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
-       n = edges.size();
-       unordered_map<int , vector<int>>adj;
-       for(int i = 0 ; i < n ; i++){
-          int u = edges[i][0];
-          int v = edges[i][1];
-          if(bfs(adj ,  u ,  v)){
-            return edges[i];
-          }
-          adj[u].push_back(v);
-          adj[v].push_back(u);
-       }
-       return {};
+        int n = edges.size();
+        rank.resize(n+1 , 0);
+        parent.resize(n + 1);
+
+        for(int i = 1 ; i <= n ; i++){
+            parent[i] = i;
+        }
+        
+        for(auto& edge : edges){
+            int u = edge[0];
+            int v = edge[1];
+
+            int u_parent = find(u);
+            int v_parent = find(v);
+
+            if(u_parent == v_parent){
+                return {u , v};
+            }else{
+                unionSet(u , v);
+            }
+        }
+        return {};
     }
 };
