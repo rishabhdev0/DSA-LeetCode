@@ -1,51 +1,34 @@
-// class Solution {
-// private:
-//     void dfs(int source, vector<vector<int>>& rooms, vector<bool>& visited) {
-//         visited[source] = true;
-//         for(auto neighbor : rooms[source]) {
-//             if(!visited[neighbor]) {
-//                 dfs(neighbor, rooms, visited);
-//             }
-//         }
-//     }
-// public:
-//     bool canVisitAllRooms(vector<vector<int>>& rooms) {
-//         int n = rooms.size();
-//         vector<bool> visited(n, false);
-//         dfs(0, rooms, visited);
-//         for(int i = 0; i < n; i++) {
-//             if(visited[i] == false) return false;
-//         }
-//         return true;
-//     }
-// };
-
 class Solution {
 public:
-    bool canVisitAllRooms(vector<vector<int>>& rooms) {
-        int n = rooms.size();
-        queue<int> q;
-        vector<bool> visited(n, false);
-        
-        q.push(0);
-        visited[0] = true;
-        
-        while (!q.empty()) {
-            int room = q.front();
-            q.pop();
-            
-            for (int neighbor : rooms[room]) {
-                if (!visited[neighbor]) {
-                    visited[neighbor] = true;
-                    q.push(neighbor);
+    int n;
+    int count = 0;
+    bool dfs(unordered_map<int , vector<int>>& adj , int node , vector<bool>& visited){
+         visited[node] = true;
+         count++;
+         if(count == n) return true;
+
+         for(auto& neighbor : adj[node]){
+            if(!visited[neighbor]){
+                if(dfs(adj , neighbor , visited)){
+                    return true;
                 }
             }
+         }
+         return false;
+    }
+    bool canVisitAllRooms(vector<vector<int>>& rooms) {
+        n = rooms.size();
+        unordered_map<int , vector<int>>adj;
+        for(int i = 0 ; i < n ; i++){
+            int m = rooms[i].size();
+            for(int j = 0 ; j < m ; j++){
+                adj[i].push_back(rooms[i][j]);
+            }
         }
-        
-        // Check if all rooms are visited
-        for (bool v : visited) {
-            if (!v) return false;
+        vector<bool>visited(n , false);
+        if(dfs(adj , 0 , visited)){
+            return true;
         }
-        return true;
+        return false;
     }
 };
