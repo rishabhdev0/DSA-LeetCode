@@ -1,36 +1,52 @@
 class Solution {
 public:
-    bool cycleDetact(int node , vector<vector<int>>& graph , vector<bool>& visited , vector<bool>& inRecursion){
-        visited[node] = true;
-        inRecursion[node] = true;
+    vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
+        int n = graph.size();
+        vector<int> outdegree(n, 0);
 
-        for(auto& neighbor : graph[node]){
-            if(!visited[neighbor] && cycleDetact(neighbor , graph , visited , inRecursion)){
-                return true;
-            }
-            else if(inRecursion[neighbor] ==  true){
-                return true;
+        unordered_map<int, vector<int>> adj;
+
+        for(int i = 0; i < n; i++) {
+            int m = graph[i].size();
+            outdegree[i] = m;
+
+            for(int j = 0; j < m; j++) {
+                adj[graph[i][j]].push_back(i);
             }
         }
-        inRecursion[node] = false;
-        return false;
-    } 
-    vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
-         int n = graph.size();
-         vector<bool>visited(n , false);
-         vector<bool>inRecursion(n , false);
 
-         for(int i = 0 ; i < n ; i++){
-            if(!visited[i]){
-                cycleDetact(i , graph , visited , inRecursion);
+        queue<int> que;
+        vector<bool> isSafe(n, false);
+
+        for(int i = 0; i < n; i++) {
+            if(outdegree[i] == 0) {
+                que.push(i);
             }
-         }
-         vector<int>safeNode;
-         for(int i = 0 ; i < n ; i++){
-            if(inRecursion[i] == false){
-                safeNode.push_back(i);
+        }
+
+        while(!que.empty()) {
+            int node = que.front();
+            que.pop();
+
+            isSafe[node] = true;
+
+            for(auto& neighbor : adj[node]) {
+                outdegree[neighbor]--;
+
+                if(outdegree[neighbor] == 0) {
+                    que.push(neighbor);
+                }
             }
-         }
-         return safeNode;
+        }
+
+        vector<int> ans;
+
+        for(int i = 0; i < n; i++) {
+            if(isSafe[i]) {
+                ans.push_back(i);
+            }
+        }
+
+        return ans;
     }
 };
