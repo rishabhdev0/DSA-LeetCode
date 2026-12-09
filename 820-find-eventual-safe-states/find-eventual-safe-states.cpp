@@ -1,39 +1,36 @@
 class Solution {
 public:
-    bool isCycleDFS(vector<vector<int>>& adj, int u, vector<bool>& visited, vector<bool>& inRecursion) {
-        visited[u] = true;
-        inRecursion[u] = true;
-        
-        
-        for(int &v : adj[u]) {
-            //if not visited, then we check for cycle in DFS
-            if(visited[v] == false && isCycleDFS(adj, v, visited, inRecursion))
+    bool cycleDetact(int node , vector<vector<int>>& graph , vector<bool>& visited , vector<bool>& inRecursion){
+        visited[node] = true;
+        inRecursion[node] = true;
+
+        for(auto& neighbor : graph[node]){
+            if(!visited[neighbor] && cycleDetact(neighbor , graph , visited , inRecursion)){
                 return true;
-            else if(inRecursion[v] == true)
+            }
+            else if(inRecursion[neighbor] ==  true){
                 return true;
+            }
         }
-        
-        inRecursion[u] = false;
+        inRecursion[node] = false;
         return false;
-        
-    }
-    
+    } 
     vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
-        int V = graph.size();
-        vector<bool> visited(V, false);
-        vector<bool> inRecursion(V, false);
-        
-        for(int i = 0; i<V; i++) {
-            if(!visited[i])
-                isCycleDFS(graph, i, visited, inRecursion);
-        }
-        
-        vector<int> safeNodes;
-        for(int i = 0; i<V; i++) {
-            if(inRecursion[i] == false)
-                safeNodes.push_back(i);
-        }
-        
-        return safeNodes;
+         int n = graph.size();
+         vector<bool>visited(n , false);
+         vector<bool>inRecursion(n , false);
+
+         for(int i = 0 ; i < n ; i++){
+            if(!visited[i]){
+                cycleDetact(i , graph , visited , inRecursion);
+            }
+         }
+         vector<int>safeNode;
+         for(int i = 0 ; i < n ; i++){
+            if(inRecursion[i] == false){
+                safeNode.push_back(i);
+            }
+         }
+         return safeNode;
     }
 };
