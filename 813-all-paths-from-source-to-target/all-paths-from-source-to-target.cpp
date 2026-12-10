@@ -1,63 +1,34 @@
-// class Solution {
-// public:
-//     void dfs(int src, int target, vector<vector<int>>& result, vector<int>& temp, vector<vector<int>>& adj) {
-//         if (src == target) {
-//             result.push_back(temp);
-//             return;
-//         }
-        
-//         for (auto neighbor : adj[src]) {
-//             temp.push_back(neighbor);
-//             dfs(neighbor, target, result, temp, adj);
-//             temp.pop_back();
-//         }
-//     }
-    
-//     vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {
-//         int n = graph.size();
-//         vector<vector<int>> adj(n);
-        
-//         for (int i = 0; i < n; i++) {
-//             adj[i] = graph[i];
-//         }
-        
-//         vector<vector<int>> result;
-//         vector<int> temp;
-//         temp.push_back(0); 
-//         dfs(0, n - 1, result, temp, adj);
-//         return result;
-//     }
-// };
-
- // breadth first search 
-
 class Solution {
 public:
-    vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {
-        int n = graph.size();
-        vector<vector<int>> result;
-        
-        // Queue stores {current_node, path}
-        queue<pair<int, vector<int>>> q;
-        q.push({0, {0}}); // Start from node 0 with path [0]
-        
-        while (!q.empty()) {
-            auto [currentNode, currentPath] = q.front();
-            q.pop();
-            
- 
-            if (currentNode == n - 1) {
-                result.push_back(currentPath);
-                continue;
-            }
-            
-            for (int neighbor : graph[currentNode]) {
-                vector<int> newPath = currentPath; // new path explore
-                newPath.push_back(neighbor);
-                q.push({neighbor, newPath});
-            }
+    vector<int>temp;
+    vector<vector<int>>result;
+    int n;
+
+    void dfs(int node , unordered_map<int , vector<int>>& adj){
+        if(node == n - 1){
+            result.push_back(temp);
+            return;
         }
-        
-        return result;
+
+        for(auto& neighbor : adj[node]){
+            temp.push_back(neighbor);
+            dfs(neighbor , adj);
+            temp.pop_back();
+        }
+    }
+
+    vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {
+      n = graph.size();
+      unordered_map<int , vector<int>>adj;
+      for(int i = 0 ; i < n ; i++){
+         int m = graph[i].size();
+         for(int j = 0 ; j < m ; j++){
+            adj[i].push_back(graph[i][j]);
+         }
+      }
+      temp.push_back(0);
+
+      dfs(0 , adj);
+      return result;
     }
 };
