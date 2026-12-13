@@ -1,76 +1,70 @@
 class Solution {
 public:
-
     int findTheCity(int n, vector<vector<int>>& edges, int distanceThreshold) {
 
         vector<vector<pair<int, int>>> adj(n);
-
-        for(auto &edge : edges) {
-
+        for (auto& edge : edges) {
             int u = edge[0];
             int v = edge[1];
-            int cost = edge[2];
+            int wt = edge[2];
 
-            adj[u].push_back({v, cost});
-            adj[v].push_back({u, cost});
+            adj[u].push_back({v, wt});
+            adj[v].push_back({u, wt});
         }
 
-        int answer = -1;
-        int minimum = INT_MAX;
+        vector<vector<int>> dist(n, vector<int>(n, INT_MAX));
 
-        for(int i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) {
+            vector<int> min_dist(n, INT_MAX);
 
-            vector<int> dist(n, INT_MAX);
+            priority_queue<pair<int, int>,vector<pair<int, int>>,greater<pair<int, int>>>pq;
 
-            priority_queue<
-                pair<int, int>,
-                vector<pair<int, int>>,
-                greater<pair<int, int>>
-            > pq;
-
-            dist[i] = 0;
-
-            // {distance, node}
+            min_dist[i] = 0;
             pq.push({0, i});
 
-            while(!pq.empty()) {
+            while (!pq.empty()) {
 
-                auto [distance, node] = pq.top();
+                auto [price, node] = pq.top();
                 pq.pop();
 
-                if(distance > dist[node])
-                    continue;
+                if (price > min_dist[node]) continue;
 
-                for(auto [neighbor, cost] : adj[node]) {
+                for (auto& [neighbor, wt] : adj[node]) {
 
-                    int newDist = distance + cost;
+                    int new_price = price + wt;
 
-                    if(newDist < dist[neighbor]) {
+                    if (min_dist[neighbor] > new_price) {
 
-                        dist[neighbor] = newDist;
+                        min_dist[neighbor] = new_price;
 
-                        pq.push({newDist, neighbor});
+                        pq.push({new_price, neighbor});
                     }
                 }
             }
 
-            // Count reachable cities
+            dist[i] = min_dist;
+        }
+
+        int result = -1;
+        int mini = INT_MAX;
+
+        for (int i = 0; i < n; i++) {
+
             int count = 0;
 
-            for(int j = 0; j < n; j++) {
+            for (int j = 0; j < n; j++) {
 
-                if(j != i && dist[j] <= distanceThreshold) {
+                if (i != j && dist[i][j] <= distanceThreshold) {
                     count++;
                 }
             }
 
-            // Tie -> choose larger city number
-            if(count <= minimum) {
-                minimum = count;
-                answer = i;
+            if (count <= mini) {
+                mini = count;
+                result = i;
             }
         }
 
-        return answer;
+        return result;
     }
 };
