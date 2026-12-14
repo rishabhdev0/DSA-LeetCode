@@ -1,103 +1,105 @@
 class DSU {
-    private:
-        vector<int> parent;
-        vector<int> rank;
-        int components;
+private:
+    vector<int> rank;
+    vector<int> parent;
+    int component;
 
-    public : 
-        
-        DSU(int n) {
-            parent.resize(n+1);
-            rank.resize(n+1);
-            components = n;
-            for(int i = 1; i<=n; i++) {
-                parent[i] = i;
-            }
+public:
+    DSU(int n) {
+        parent.resize(n + 1);
+        rank.resize(n + 1, 0);
+        component = n;
+
+        for (int i = 1; i <= n; i++) {
+            parent[i] = i;
         }
-    
-        int find (int x) {
-            if (x == parent[x]) 
-                return x;
+    }
 
-            return parent[x] = find(parent[x]);
+    int find(int x) {
+        if (x == parent[x]) {
+            return x;
+        }
+        return parent[x] = find(parent[x]);
+    }
+
+    void unite(int x, int y) {
+        int x_parent = find(x);
+        int y_parent = find(y);
+
+        if (x_parent == y_parent) return;
+
+        if (rank[x_parent] > rank[y_parent]) {
+            parent[y_parent] = x_parent;
+        }
+        else if (rank[x_parent] < rank[y_parent]) {
+            parent[x_parent] = y_parent;
+        }
+        else {
+            parent[x_parent] = y_parent;
+            rank[y_parent]++;
         }
 
-        void Union (int x, int y) {
-            int x_parent = find(x);
-            int y_parent = find(y);
+        component--;
+    }
 
-            if (x_parent == y_parent) 
-                return;
-
-            if(rank[x_parent] > rank[y_parent]) {
-                parent[y_parent] = x_parent;
-            } else if(rank[x_parent] < rank[y_parent]) {
-                parent[x_parent] = y_parent;
-            } else {
-                parent[x_parent] = y_parent;
-                rank[y_parent]++;
-            }
-            components--;
-        }
-    
-        bool isSingle() {
-            return components == 1; // return true if only simple component find
-        }
+    bool isSingle() {
+        return component == 1;
+    }
 };
 
 class Solution {
 public:
     int maxNumEdgesToRemove(int n, vector<vector<int>>& edges) {
-        
-        auto lambda = [&](vector<int>& v1, vector<int>& v2) {
-            return v1[0] > v2[0];
-        };
-        
-        sort(begin(edges), end(edges), lambda);
+
+        sort(edges.begin(), edges.end(), [](auto& x, auto& y) {
+            return x[0] > y[0];
+        });
+
         DSU Alice(n);
         DSU Bob(n);
-        
+
         int addedEdge = 0;
-        
-        for (auto &edge: edges) { 
+
+        for (auto& edge : edges) {
             int type = edge[0];
             int u = edge[1];
             int v = edge[2];
-            
-            if(type == 3) {
-                bool add = false;
-                
-                if(Alice.find(u) != Alice.find(v)) {
-                    Alice.Union(u, v);
-                    add = true;
+
+            if (type == 3) {
+                bool edgeAddKra = false;
+
+                if (Alice.find(u) != Alice.find(v)) {
+                    Alice.unite(u, v);
+                    edgeAddKra = true;
                 }
-                
-                if(Bob.find(u) != Bob.find(v)) {
-                    Bob.Union(u, v);
-                    add = true;
+
+                if (Bob.find(u) != Bob.find(v)) {
+                    Bob.unite(u, v);
+                    edgeAddKra = true;
                 }
-                
-                if(add)
-                    addedEdge++;
-                
-            } else if(type == 2) {
-                if(Bob.find(u) != Bob.find(v)) {
-                    Bob.Union(u, v);
+
+                if (edgeAddKra) {
                     addedEdge++;
                 }
-            } else {
-                if(Alice.find(u) != Alice.find(v)) {
-                    Alice.Union(u, v);
+            }
+            else if (type == 2) {
+                if (Bob.find(u) != Bob.find(v)) {
+                    Bob.unite(u, v);
+                    addedEdge++;
+                }
+            }
+            else {
+                if (Alice.find(u) != Alice.find(v)) {
+                    Alice.unite(u, v);
                     addedEdge++;
                 }
             }
         }
-        
-        
-        if(Alice.isSingle() && Bob.isSingle()) {
+
+        if (Alice.isSingle() && Bob.isSingle()) {
             return edges.size() - addedEdge;
         }
-        
+
         return -1;
     }
 };
