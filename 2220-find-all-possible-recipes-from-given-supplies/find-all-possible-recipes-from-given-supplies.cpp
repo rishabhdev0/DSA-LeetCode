@@ -1,39 +1,46 @@
 class Solution {
 public:
-    vector<string> findAllRecipes(vector<string>& recipes,
-                                  vector<vector<string>>& ingredients,
-                                  vector<string>& supplies) {
-
+    vector<string> findAllRecipes(vector<string>& recipes, vector<vector<string>>& ingredients, vector<string>& supplies) {
         int n = recipes.size();
-        vector<string> result;
 
-        unordered_set<string> st(supplies.begin(), supplies.end());
-        vector<bool> cooked(n, false);
+        unordered_set<string> have_supply(supplies.begin(), supplies.end());
 
-        for (int round = 0; round < n; round++) {
-            bool progress = false;
+        unordered_map<string, vector<int>> adj;
+        vector<int> indegree(n, 0);
 
-            for (int j = 0; j < n; j++) {
-                if (cooked[j]) continue;
-
-                bool banpaega = true;
-
-                for (int k = 0; k < ingredients[j].size(); k++) {
-                    if (!st.count(ingredients[j][k])) {
-                        banpaega = false;
-                        break;
-                    }
-                }
-
-                if (banpaega) {
-                    cooked[j] = true;
-                    st.insert(recipes[j]);
-                    result.push_back(recipes[j]);
-                    progress = true;
+        for(int i = 0; i < n; i++){
+            for(auto& ingredient : ingredients[i]){
+                if(!have_supply.count(ingredient)){
+                    adj[ingredient].push_back(i);
+                    indegree[i]++;
                 }
             }
+        }
 
-            if (!progress) break;
+        queue<int> que;
+
+        for(int i = 0; i < n; i++){
+            if(indegree[i] == 0){
+                que.push(i);
+            }
+        }
+
+        vector<string> result;
+
+        while(!que.empty()){
+            int node = que.front();
+            que.pop();
+
+            string recipe = recipes[node];
+            result.push_back(recipe);
+
+            for(auto &idx : adj[recipe]){
+                indegree[idx]--;
+
+                if(indegree[idx] == 0){
+                    que.push(idx);
+                }
+            }
         }
 
         return result;
