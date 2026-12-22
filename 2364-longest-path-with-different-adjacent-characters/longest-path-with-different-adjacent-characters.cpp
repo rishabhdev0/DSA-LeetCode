@@ -1,7 +1,6 @@
 class Solution {
 public:
     int result = 1;
-
     int dfs(vector<vector<int>>& adj , int parent , int node , string& s){
         int longest = 0;
         int second_longest = 0;
