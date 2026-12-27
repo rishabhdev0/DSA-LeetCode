@@ -1,60 +1,38 @@
 class Solution {
 public:
-    void dijkstra(int src,
-     vector<vector<pair<int,int>>> &adj,  vector<vector<long long>> &dist) {
+    long long minimumCost(string source, string target, vector<char>& original, vector<char>& changed, vector<int>& cost) {
+        // using floyd warshell algorithm
+        vector<vector<long  long>>adjMat(26 , vector<long long>(26 , LLONG_MAX));
 
-        priority_queue<pair<long long,int>, vector<pair<long long,int>>,
-        greater<pair<long long,int>>> pq;
+        for(int i = 0 ; i < 26 ; i++){
+            adjMat[i][i] = 0;
+        }
 
+        // direct easy conversion;
+        for(int i = 0 ; i < original.size() ; i++){
+            int u = original[i] - 'a';
+            int v = changed[i] - 'a';
+            adjMat[u][v] = min(adjMat[u][v] , (long long)cost[i]);
+        }
 
-        dist[src][src] = 0;
-        pq.push({0, src});
-
-        while(!pq.empty()) {
-            auto [d, u] = pq.top();
-            pq.pop();
-
-            if (d > dist[src][u]) continue;
-
-            for(auto &edge : adj[u]) {
-                int v = edge.first;
-                int w = edge.second;
-
-                if(dist[src][v] > d + w) {
-                    dist[src][v] = d + w;
-                    pq.push({dist[src][v], v});
+        for(int k = 0 ; k < 26 ; k++){
+            for(int i = 0 ; i < 26 ; i++){
+                for(int j = 0 ; j < 26 ; j++){
+                    if(adjMat[i][k] != LLONG_MAX && adjMat[k][j] != LLONG_MAX){
+                        adjMat[i][j] = min(adjMat[i][j] , adjMat[i][k] + adjMat[k][j]);
+                    }
                 }
             }
         }
-    }
 
-    long long minimumCost(string source, string target, vector<char>& original,vector<char>&  changed,vector<int>& cost) {
-                          
-        vector<vector<pair<int,int>>> adj(26);
-
-        for(int i = 0; i < original.size(); i++) {
-            int u = original[i] - 'a';
-            int v = changed[i] - 'a';
-            adj[u].push_back({v, cost[i]});
-        }
-
-        vector<vector<long long>> dist(26, vector<long long>(26, LLONG_MAX));
-
-    
-        for(int i = 0; i < 26; i++) {
-            dijkstra(i, adj, dist);
-        }
-
-        long long ans = 0;
-
-        for(int i = 0; i < source.size(); i++) {
+        long long min_cost = 0;;
+        for(int i = 0 ; i < source.length() ; i++){
+            if(source[i] == target[i]) continue;
             int u = source[i] - 'a';
             int v = target[i] - 'a';
-
-            if(dist[u][v] == LLONG_MAX) return -1;
-            ans += dist[u][v];
+            if(adjMat[u][v] == LLONG_MAX) return -1;
+            min_cost += adjMat[u][v];
         }
-
-        return ans;
+        return min_cost;
     }
 };
