@@ -1,13 +1,12 @@
 class Solution {
 public:
     int shortestPath(int n, vector<vector<int>>& edges, string labels, int k) {
-        // Classic Dijkstra
-        vector<vector<pair<int, int>>> adj(n);
+        unordered_map<int, vector<pair<int, int>>> adj;
 
-        for(int i = 0; i < edges.size(); i++){
-            int u = edges[i][0];
-            int v = edges[i][1];
-            int wt = edges[i][2];
+        for(auto& edge : edges) {
+            int u = edge[0];
+            int v = edge[1];
+            int wt = edge[2];
 
             adj[u].push_back({v, wt});
         }
@@ -20,31 +19,28 @@ public:
 
         pq.push({0, 0, 1});
 
-        vector<vector<int>> result(n, vector<int>(k + 1, INT_MAX));
+        vector<vector<int>> dist(n, vector<int>(k + 1, INT_MAX));
+        dist[0][1] = 0;
 
-        result[0][1] = 0;
-
-        while(!pq.empty()){
+        while(!pq.empty()) {
             auto [wt, node, count] = pq.top();
             pq.pop();
 
-            if(wt > result[node][count]) continue;
+            if(wt > dist[node][count]) continue;
 
             if(node == n - 1) return wt;
 
-            for(auto neighbor : adj[node]){
-                int new_node = neighbor.first;
-                int new_wt = neighbor.second;
+            for(auto& [neighbor, new_wt] : adj[node]) {
 
-                int new_Count = (labels[node] == labels[new_node] 
-                                 ? count + 1 : 1);
+                int new_count = (labels[node] == labels[neighbor] ? count + 1 : 1);
 
-                if(new_Count > k) continue;
+                if(new_count > k) continue;
 
-                if(wt + new_wt < result[new_node][new_Count]){
-                    result[new_node][new_Count] = wt + new_wt;
+                int total_wt = new_wt + wt;
 
-                    pq.push({wt + new_wt, new_node, new_Count});
+                if(dist[neighbor][new_count] > total_wt) {
+                    dist[neighbor][new_count] = total_wt;
+                    pq.push({total_wt, neighbor, new_count});
                 }
             }
         }
